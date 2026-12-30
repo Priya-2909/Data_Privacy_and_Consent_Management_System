@@ -1,0 +1,25 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+.venv/
+venv/
+
+# Sensitive database configuration
+.env
+db.properties
+config.ini
+
+# IDE settings
+.vscode/
+.idea/
+
+# Test-generated files
+.coverage
+.pytest_cache/
+htmlcov/
+
+# Operating system files
+Thumbs.db
+.DS_Store
