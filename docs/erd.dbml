@@ -1,0 +1,95 @@
+Project Data_Privacy_and_Consent_Management_System {
+  database_type: 'Microsoft SQL Server'
+}
+
+Table data_principal {
+  principal_id int [pk, increment]
+  full_name nvarchar(100)
+  email nvarchar(255) [note: 'Unique when not null']
+  registered_at datetime2 [not null]
+  erased_at datetime2
+}
+
+Table processing_purpose {
+  purpose_id int [pk, increment]
+  purpose_name nvarchar(100) [not null, unique]
+  description nvarchar(500) [not null]
+}
+
+Table data_category {
+  category_id int [pk, increment]
+  category_name nvarchar(100) [not null, unique]
+  description nvarchar(500) [not null]
+}
+
+Table purpose_data_category {
+  purpose_id int [not null]
+  category_id int [not null]
+
+  indexes {
+    (purpose_id, category_id) [pk]
+  }
+}
+
+Table consent_record {
+  consent_id int [pk, increment]
+  principal_id int [not null]
+  purpose_id int [not null]
+  consent_status varchar(20) [not null]
+  granted_at datetime2 [not null]
+  expires_at datetime2 [not null]
+  withdrawn_at datetime2
+
+  Note: 'Statuses: Active, Withdrawn, Expired. Only one Active record per principal and purpose.'
+}
+
+Table rights_request {
+  request_id int [pk, increment]
+  principal_id int [not null]
+  request_type varchar(20) [not null]
+  request_status varchar(20) [not null]
+  requested_at datetime2 [not null]
+  due_at datetime2 [note: 'Calculated from requested_at plus 30 days']
+  completed_at datetime2
+  rejected_at datetime2
+  escalated_at datetime2
+  rejection_reason nvarchar(500)
+
+  Note: 'Types: Access, Erasure. Statuses: Received, InProgress, Completed, Rejected, Escalated.'
+}
+
+Table retention_policy {
+  policy_id int [pk, increment]
+  purpose_id int [not null, unique]
+  retention_days int [not null]
+  is_legal_retention bit [not null]
+  legal_reason nvarchar(500)
+}
+
+Table personal_data_record {
+  record_id int [pk, increment]
+  principal_id int [not null]
+  purpose_id int [not null]
+  category_id int [not null]
+  data_value nvarchar(500)
+  collected_at datetime2 [not null]
+  erased_at datetime2
+}
+
+Ref: consent_record.principal_id > data_principal.principal_id
+
+Ref: consent_record.purpose_id > processing_purpose.purpose_id
+
+Ref: purpose_data_category.purpose_id > processing_purpose.purpose_id
+
+Ref: purpose_data_category.category_id > data_category.category_id
+
+Ref: rights_request.principal_id > data_principal.principal_id
+
+Ref: retention_policy.purpose_id - processing_purpose.purpose_id
+
+Ref: personal_data_record.principal_id > data_principal.principal_id
+
+Ref: personal_data_record.(purpose_id, category_id) > purpose_data_category.(purpose_id, category_id)
+
+Ref: personal_data_record.purpose_id > retention_policy.purpose_idx
